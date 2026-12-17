@@ -1,6 +1,6 @@
 # Project Wistar
 
-Automated Godot 4 playtest bot, level-geometry & streaming probe suite, and **Wistar Lab** MCP App control panel.
+Automated Godot 4 **Mazerunner** playtest agents, level-geometry & streaming probe suite, and **Wistar Lab** MCP App control panel.
 
 ## Features
 - **Quick Trial vs. Overnight Soak:** Fast ~12–30s headless geometry checks on small scenes/zones, or multi-minute world & airlock soaks with Morning Lab Digests.

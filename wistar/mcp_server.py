@@ -174,7 +174,7 @@ def tool_definitions() -> list[dict]:
         {
             "name": "open_wistar_lab",
             "title": "Wistar Lab",
-            "description": "Open the standalone Wistar Lab control panel to run geometry/airlock patrols, inspect coverage maps and repro GIFs, and promote defects to George Borde.",
+            "description": "Open the standalone Wistar Lab control panel to launch Mazerunners, inspect coverage maps and flagged MP4 replays, and promote defects to George Borde.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -264,7 +264,7 @@ def tool_definitions() -> list[dict]:
         {
             "name": "app_start_run",
             "title": "Start Wistar Patrol",
-            "description": "Launch a Wistar quick trial or soak asynchronously in a background thread.",
+            "description": "Launch a Mazerunner quick trial or soak asynchronously in a background thread.",
             "inputSchema": {
                 "type": "object",
                 "properties": {

@@ -283,7 +283,7 @@ def execute_trial(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="wistar", description="Project Wistar Godot 4 playtest bot")
+    parser = argparse.ArgumentParser(prog="wistar", description="Project Wistar — Godot 4 Mazerunner playtest harness")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_run = sub.add_parser("run", help="Run a quick trial or overnight soak")
