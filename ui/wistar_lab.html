@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wistar Lab</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--color-background-primary, #0d1016);
+      color: var(--color-text-primary, #eef2f8);
+      font-family: var(--font-sans, "Segoe UI", system-ui, -apple-system, sans-serif);
+      font-size: 13px;
+      padding-bottom: 28px;
+    }
+    .hidden { display: none !important; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--color-background-secondary, #151a23);
+      border-bottom: 1px solid var(--color-border-primary, #263042);
+      padding: 10px 14px;
+    }
+    .topbar-row {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      object-fit: contain;
+      display: block;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .subtitle {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: var(--color-text-secondary, #93a1b8);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border-primary, #263042);
+      background: var(--color-background-tertiary, #1b222e);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--color-text-secondary, #93a1b8);
+    }
+    .pill.running {
+      color: #2dd4bf;
+      border-color: rgba(45, 212, 191, 0.5);
+      background: rgba(45, 212, 191, 0.12);
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      animation: pulse 1.1s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .launcher {
+      background: var(--color-background-secondary, #151a23);
+      border: 1px solid var(--color-border-primary, #263042);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 120px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-secondary, #93a1b8);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    select, input[type="number"] {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--color-border-primary, #263042);
+      background: var(--color-background-tertiary, #1b222e);
+      color: var(--color-text-primary, #eef2f8);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      font-size: 12px;
+      color: var(--color-text-secondary, #93a1b8);
+      cursor: pointer;
+    }
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--color-border-primary, #263042);
+      background: var(--color-background-tertiary, #1b222e);
+      color: var(--color-text-primary, #eef2f8);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover:not(:disabled) { border-color: #64748b; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #0f766e; }
+    .btn-sm { height: 27px; padding: 0 9px; font-size: 11.5px; }
+    .banner {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      background: rgba(45, 212, 191, 0.1);
+      color: var(--color-text-primary, #eef2f8);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .banner.is-error {
+      border-color: rgba(255, 93, 107, 0.55);
+      background: rgba(185, 28, 44, 0.2);
+      color: #fecdd3;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 780px) {
+      .workspace {
+        grid-template-columns: 280px minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+    .panel {
+      background: var(--color-background-secondary, #151a23);
+      border: 1px solid var(--color-border-primary, #263042);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-border-primary, #263042);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .run-list {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .run-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-border-primary, #263042);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      background: transparent;
+      border-left: 3px solid transparent;
+      border-right: 0;
+      border-top: 0;
+      color: inherit;
+      width: 100%;
+    }
+    .run-item:hover { background: rgba(255, 255, 255, 0.03); }
+    .run-item.active {
+      background: rgba(45, 212, 191, 0.08);
+      border-left-color: #2dd4bf;
+    }
+    .run-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .run-item-meta {
+      font-size: 11px;
+      color: var(--color-text-secondary, #93a1b8);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-pass { color: #2ecc71; background: rgba(46, 204, 113, 0.14); border: 1px solid rgba(46, 204, 113, 0.4); }
+    .badge-warn { color: #f5b841; background: rgba(245, 184, 65, 0.14); border: 1px solid rgba(245, 184, 65, 0.45); }
+    .badge-fail { color: #ffffff; background: #b91c2c; border: 1px solid #ff5d6b; }
+    .inspector-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .inspector-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .media-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tab-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border-primary, #263042);
+      background: var(--color-background-tertiary, #1b222e);
+      color: var(--color-text-secondary, #93a1b8);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: #2dd4bf;
+      color: #eef2f8;
+      background: rgba(45, 212, 191, 0.14);
+    }
+    .media-stage {
+      background: #090d14;
+      border: 1px solid var(--color-border-primary, #263042);
+      border-radius: 8px;
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+    .media-stage img,
+    .media-stage video {
+      max-width: 100%;
+      max-height: 640px;
+      border-radius: 4px;
+      display: block;
+    }
+    .media-stage img {
+      cursor: zoom-in;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 9, 15, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      cursor: zoom-out;
+    }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 94vh;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .findings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .finding-card {
+      border: 1px solid var(--color-border-primary, #263042);
+      background: var(--color-background-tertiary, #1b222e);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .finding-card.is-active-time {
+      border-color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.1);
+    }
+    .video-shell {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .video-timeline {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 6px 6px 2px;
+    }
+    .video-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--color-text-secondary, #93a1b8);
+    }
+    .timeline-track {
+      position: relative;
+      height: 18px;
+      border-radius: 9px;
+      background: #131b29;
+      border: 1px solid #2a364d;
+      cursor: pointer;
+    }
+    .timeline-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 9px;
+      background: rgba(45, 212, 191, 0.28);
+      pointer-events: none;
+    }
+    .timeline-playhead {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      left: 0%;
+      background: #eef2f8;
+      pointer-events: none;
+    }
+    .timeline-flag {
+      position: absolute;
+      top: -5px;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .timeline-flag::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid #090d14;
+      background: #f5b841;
+    }
+    .timeline-flag::after {
+      content: "";
+      width: 2px;
+      flex: 1;
+      background: #f5b841;
+    }
+    .timeline-flag.is-fail::before,
+    .timeline-flag.is-fail::after {
+      background: #ff4c5e;
+    }
+    .flag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .flag-chip {
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(245, 184, 65, 0.45);
+      background: rgba(245, 184, 65, 0.12);
+      color: #f5b841;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .flag-chip.is-fail {
+      border-color: rgba(255, 93, 107, 0.55);
+      background: rgba(185, 28, 44, 0.28);
+      color: #ff9aa4;
+    }
+    .flag-chip:hover { filter: brightness(1.15); }
+    .finding-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .finding-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+    .finding-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--color-text-secondary, #93a1b8);
+    }
+    .finding-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--color-text-secondary, #93a1b8);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <img class="brand-icon" src="__WISTAR_ICON_DATA_URL__" alt="Wistar Lab">
+        <div>
+          <h1>WISTAR LAB</h1>
+          <div class="subtitle" id="project-subtitle">Connecting...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill hidden" id="job-pill"><span class="dot-pulse"></span><span id="job-pill-text">Running...</span></span>
+        <span class="pill" id="cache-pill" title="Auto-expires runs unwatched >14d or over 2GB">Cache: --</span>
+        <button class="btn btn-sm" id="btn-prune" type="button" title="Prune expired or over-quota runs">Prune</button>
+        <button class="btn btn-sm" id="btn-refresh" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="launcher">
+      <div class="field" style="flex:1 1 170px;">
+        <label for="sel-scene">Scene</label>
+        <select id="sel-scene"></select>
+      </div>
+      <div class="field" style="flex:1 1 140px;">
+        <label for="sel-zone">Zone</label>
+        <select id="sel-zone"></select>
+      </div>
+      <div class="field" style="width:120px;">
+        <label for="sel-mode">Mode</label>
+        <select id="sel-mode">
+          <option value="quick">Quick Trial</option>
+          <option value="soak">Overnight Soak</option>
+        </select>
+      </div>
+      <div class="field" style="width:92px;">
+        <label for="inp-duration">Sec</label>
+        <input id="inp-duration" type="number" min="5" max="900" step="1" value="18">
+      </div>
+      <label class="check-inline">
+        <input id="chk-repros" type="checkbox" checked>
+        <span>Capture Repros</span>
+      </label>
+      <label class="check-inline">
+        <input id="chk-video" type="checkbox">
+        <span>Record Video (.mp4)</span>
+      </label>
+      <button class="btn btn-primary" id="btn-run" type="button">Run Wistar</button>
+    </section>
+
+    <div class="banner hidden" id="banner">
+      <span id="banner-text"></span>
+      <button class="btn btn-sm" id="btn-close-banner" type="button">Dismiss</button>
+    </div>
+
+    <section class="workspace">
+      <aside class="panel">
+        <div class="panel-head">
+          <span>Patrol Runs</span>
+          <span class="pill" id="run-count-pill">0</span>
+        </div>
+        <div class="run-list" id="run-list"></div>
+      </aside>
+
+      <section class="panel" id="inspector-panel">
+        <div class="panel-head">
+          <span id="inspector-title">Select a Run</span>
+          <div class="inspector-actions">
+            <button class="btn btn-sm hidden" id="btn-pin-run" type="button">Pin</button>
+            <button class="btn btn-sm hidden" id="btn-render-video" type="button">Render Full Video</button>
+            <button class="btn btn-sm hidden" id="btn-launch-godot" type="button">Open in Godot</button>
+            <button class="btn btn-sm hidden" id="btn-post-digest" type="button">Post Digest to George Borde</button>
+          </div>
+        </div>
+        <div class="inspector-body" id="inspector-body">
+          <div class="empty">Run a Quick Trial or select a patrol from the list.</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="lightbox hidden" id="lightbox">
+    <img id="lightbox-img" src="" alt="Zoomed Wistar media">
+  </div>
+
+  <script>
+    const bridge = { nextId: 1, pending: new Map(), initialized: false };
+    const state = {
+      data: null,
+      selectedRunId: "",
+      activeMediaTab: "map",
+      mediaCache: new Map(),
+      videoCache: new Map(),
+      mediaInFlight: new Set(),
+      pendingSeekSec: null,
+      banner: null,
+      pollTimer: null,
+    };
+
+    function getFindingTimeSec(f) {
+      if (f && typeof f.time_sec === "number" && !Number.isNaN(f.time_sec)) {
+        return Math.max(0, f.time_sec);
+      }
+      return Math.max(0, Number((f && f.tick) || 0) / 60.0);
+    }
+
+    function formatTimeSec(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(1).padStart(4, "0");
+      return `${mins}:${rem}`;
+    }
+
+    function seekVideoTo(sec) {
+      const target = Math.max(0, Number(sec) || 0);
+      const vid = document.getElementById("run-video");
+      if (vid && vid.readyState >= 1) {
+        const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : target + 1;
+        vid.currentTime = Math.min(dur, target);
+        vid.play().catch(() => {});
+        syncVideoPlaybackUI();
+        return;
+      }
+      state.pendingSeekSec = target;
+    }
+
+    function syncVideoPlaybackUI() {
+      const vid = document.getElementById("run-video");
+      const run = getSelectedRun();
+      if (!vid || !run) return;
+      const cur = Number(vid.currentTime) || 0;
+      const dur = Number.isFinite(vid.duration) && vid.duration > 0
+        ? vid.duration
+        : Math.max(1, Number(run.simulated_sec) || 1);
+      const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+      const fillEl = document.getElementById("timeline-fill");
+      const headEl = document.getElementById("timeline-playhead");
+      const timeEl = document.getElementById("video-time-label");
+      const alertEl = document.getElementById("video-active-alert");
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (headEl) headEl.style.left = `${pct}%`;
+      if (timeEl) timeEl.textContent = `${formatTimeSec(cur)} / ${formatTimeSec(dur)}`;
+
+      const near = (run.findings || []).filter((f) => Math.abs(cur - getFindingTimeSec(f)) <= 1.5);
+      if (alertEl) {
+        if (near.length > 0) {
+          alertEl.textContent = near.map((f) => `${f.id} ${f.kind}`).join(" · ");
+          alertEl.classList.remove("hidden");
+        } else {
+          alertEl.classList.add("hidden");
+        }
+      }
+      const nearIds = new Set(near.map((f) => f.id));
+      for (const card of document.querySelectorAll(".finding-card[data-finding-id]")) {
+        card.classList.toggle("is-active-time", nearIds.has(card.getAttribute("data-finding-id")));
+      }
+    }
+
+    function escapeHtml(raw) {
+      return String(raw ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function sendNotification(method, params) {
+      window.parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
+    }
+
+    function sendRequest(method, params) {
+      const id = bridge.nextId++;
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          bridge.pending.delete(id);
+          reject(new Error(`RPC timeout for ${method}`));
+        }, 20000);
+        bridge.pending.set(id, { resolve, reject, timer });
+        window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+      });
+    }
+
+    async function callTool(name, args) {
+      const res = await sendRequest("tools/call", { name, arguments: args || {} });
+      if (res && res.isError) {
+        const msg = (res.content && res.content[0] && res.content[0].text) || "Tool error";
+        throw new Error(msg);
+      }
+      return (res && res.structuredContent) || {};
+    }
+
+    function applyHostContext(ctx) {
+      if (!ctx || typeof ctx !== "object") return;
+      if (ctx.theme) {
+        document.documentElement.setAttribute("data-theme", ctx.theme);
+      }
+      if (ctx.styles && ctx.styles.variables) {
+        const root = document.documentElement;
+        for (const [k, v] of Object.entries(ctx.styles.variables)) {
+          if (v != null) root.style.setProperty(k, String(v));
+        }
+      }
+    }
+
+    function showBanner(text, isError = false) {
+      state.banner = { text, isError };
+      const el = document.getElementById("banner");
+      el.classList.remove("hidden", "is-error");
+      if (isError) el.classList.add("is-error");
+      document.getElementById("banner-text").textContent = text;
+    }
+
+    function hideBanner() {
+      state.banner = null;
+      document.getElementById("banner").classList.add("hidden");
+    }
+
+    function syncSceneControls() {
+      const scenes = (state.data && state.data.scenes) || {};
+      const selScene = document.getElementById("sel-scene");
+      const prev = selScene.value;
+      const keys = Object.keys(scenes);
+      selScene.innerHTML = keys.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
+      if (prev && scenes[prev]) selScene.value = prev;
+      syncZoneControls();
+    }
+
+    function syncZoneControls() {
+      const scenes = (state.data && state.data.scenes) || {};
+      const sceneKey = document.getElementById("sel-scene").value;
+      const sc = scenes[sceneKey] || {};
+      const zones = sc.zones || {};
+      const selZone = document.getElementById("sel-zone");
+      const opts = ['<option value="">(default)</option>'];
+      for (const zk of Object.keys(zones)) {
+        opts.push(`<option value="${escapeHtml(zk)}">${escapeHtml(zk)}</option>`);
+      }
+      selZone.innerHTML = opts.join("");
+      document.getElementById("sel-mode").value = sc.default_mode || "quick";
+      document.getElementById("inp-duration").value = String(sc.duration_sec || 18);
+    }
+
+    function applyZoneDefaults() {
+      const scenes = (state.data && state.data.scenes) || {};
+      const sc = scenes[document.getElementById("sel-scene").value] || {};
+      const zk = document.getElementById("sel-zone").value;
+      const zc = (sc.zones && sc.zones[zk]) || {};
+      if (zc.duration_sec) {
+        document.getElementById("inp-duration").value = String(zc.duration_sec);
+      } else if (sc.duration_sec) {
+        document.getElementById("inp-duration").value = String(sc.duration_sec);
+      }
+    }
+
+    function clearAllMediaCaches() {
+      state.mediaCache.clear();
+      for (const blobUrl of state.videoCache.values()) {
+        try { URL.revokeObjectURL(blobUrl); } catch (_e) {}
+      }
+      state.videoCache.clear();
+    }
+
+    function base64ToUint8Array(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function requestVideoBlob(relPath) {
+      if (!relPath || state.videoCache.has(relPath) || state.mediaInFlight.has(relPath)) return;
+      state.mediaInFlight.add(relPath);
+      try {
+        const chunks = [];
+        let offset = 0;
+        let mimeType = "video/mp4";
+        while (true) {
+          const res = await callTool("app_get_media", {
+            rel_path: relPath,
+            chunked: true,
+            offset,
+            chunk_bytes: 1500000,
+          });
+          if (res.mime_type) mimeType = res.mime_type;
+          if (res.chunk_b64) chunks.push(base64ToUint8Array(res.chunk_b64));
+          if (res.done || !res.next_offset || res.next_offset <= offset) break;
+          offset = res.next_offset;
+        }
+        const blob = new Blob(chunks, { type: mimeType });
+        state.videoCache.set(relPath, URL.createObjectURL(blob));
+      } catch (_err) {
+      } finally {
+        state.mediaInFlight.delete(relPath);
+        renderInspector();
+      }
+    }
+
+    function requestMedia(relPath, kind) {
+      if (kind === "video") {
+        requestVideoBlob(relPath);
+        return;
+      }
+      if (!relPath || state.mediaCache.has(relPath) || state.mediaInFlight.has(relPath)) return;
+      state.mediaInFlight.add(relPath);
+      callTool("app_get_media", { rel_path: relPath })
+        .then((res) => {
+          if (res && res.data_url) state.mediaCache.set(relPath, res.data_url);
+        })
+        .catch(() => {})
+        .finally(() => {
+          state.mediaInFlight.delete(relPath);
+          renderInspector();
+        });
+    }
+
+    function getSelectedRun() {
+      const runs = (state.data && state.data.runs) || [];
+      return runs.find((r) => r.run_id === state.selectedRunId) || runs[0] || null;
+    }
+
+    function renderRunList() {
+      const runs = (state.data && state.data.runs) || [];
+      document.getElementById("run-count-pill").textContent = String(runs.length);
+      const listEl = document.getElementById("run-list");
+      if (runs.length === 0) {
+        listEl.innerHTML = '<div class="empty">No runs yet.</div>';
+        return;
+      }
+      const activeId = (getSelectedRun() || {}).run_id || "";
+      listEl.innerHTML = runs.map((r) => {
+        const badgeCls = r.verdict === "pass" ? "badge-pass" : r.verdict === "warn" ? "badge-warn" : "badge-fail";
+        const isAct = r.run_id === activeId ? "active" : "";
+        const pinTag = r.protected ? " · PIN" : "";
+        const vidTag = r.full_video_rel ? " · MP4" : "";
+        return `
+          <button type="button" class="run-item ${isAct}" data-run="${escapeHtml(r.run_id)}">
+            <div class="run-item-top">
+              <span>${escapeHtml(r.scene_key)} · ${escapeHtml(r.zone)}</span>
+              <span class="badge ${badgeCls}">${escapeHtml(r.verdict)}</span>
+            </div>
+            <div class="run-item-meta">${escapeHtml(r.mode)} · ${r.visited_voxels} vox · ${r.simulated_sec}s · ${r.hard_fail_count}F/${r.soft_warn_count}W${vidTag}${pinTag}</div>
+            <div class="run-item-meta">${escapeHtml(r.run_id)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderInspector() {
+      const run = getSelectedRun();
+      const titleEl = document.getElementById("inspector-title");
+      const bodyEl = document.getElementById("inspector-body");
+      const btnPin = document.getElementById("btn-pin-run");
+      const btnVid = document.getElementById("btn-render-video");
+      const btnGodot = document.getElementById("btn-launch-godot");
+      const btnDigest = document.getElementById("btn-post-digest");
+
+      if (!run) {
+        titleEl.textContent = "Select a Run";
+        btnPin.classList.add("hidden");
+        btnVid.classList.add("hidden");
+        btnGodot.classList.add("hidden");
+        btnDigest.classList.add("hidden");
+        bodyEl.innerHTML = '<div class="empty">Run a Quick Trial or select a patrol from the list.</div>';
+        return;
+      }
+
+      state.selectedRunId = run.run_id;
+      titleEl.textContent = `${run.scene_key} (${run.zone}) — ${run.run_id}`;
+      btnPin.classList.remove("hidden");
+      btnPin.textContent = run.pinned ? "Pinned (Protected)" : "Pin Run";
+      btnVid.classList.remove("hidden");
+      btnVid.textContent = run.full_video_rel ? "Re-render Full Video" : "Render Full Video (.mp4)";
+      btnGodot.classList.toggle("hidden", !run.scene_path);
+      btnDigest.classList.remove("hidden");
+      btnDigest.textContent = run.digest_posted ? "Digest Posted (Re-post)" : "Post Digest to George Borde";
+
+      const tabs = [];
+      if (run.coverage_map_rel) tabs.push({ key: "map", label: "Coverage Map", rel: run.coverage_map_rel, kind: "image" });
+      if (run.full_video_rel) tabs.push({ key: "video", label: "Full Video (.mp4)", rel: run.full_video_rel, kind: "video" });
+      for (const f of run.findings || []) {
+        if (f.repro_gif_rel) tabs.push({ key: `gif_${f.id}`, label: `Repro ${f.id}`, rel: f.repro_gif_rel, kind: "image" });
+      }
+      if (!tabs.some((t) => t.key === state.activeMediaTab)) {
+        state.activeMediaTab = tabs.length > 0 ? tabs[0].key : "";
+      }
+      const activeTab = tabs.find((t) => t.key === state.activeMediaTab) || null;
+      if (activeTab) {
+        const hasAsset = activeTab.kind === "video" ? state.videoCache.has(activeTab.rel) : state.mediaCache.has(activeTab.rel);
+        if (!hasAsset) requestMedia(activeTab.rel, activeTab.kind);
+      }
+
+      const findings = run.findings || [];
+      const totalSec = Math.max(1, Number(run.simulated_sec) || 1);
+      const tabsHtml = tabs.map((t) => `<button type="button" class="tab-btn ${t.key === state.activeMediaTab ? "active" : ""}" data-tab="${escapeHtml(t.key)}">${escapeHtml(t.label)}</button>`).join("");
+      let stageHtml = '<div class="empty">No visual artifacts for this run.</div>';
+      if (activeTab) {
+        if (activeTab.kind === "video") {
+          const vurl = state.videoCache.get(activeTab.rel);
+          if (vurl) {
+            const flagPins = findings.map((f) => {
+              const ts = getFindingTimeSec(f);
+              const pct = Math.max(1, Math.min(99, (ts / totalSec) * 100));
+              const failCls = f.severity === "hard_fail" ? "is-fail" : "";
+              return `<button type="button" class="timeline-flag ${failCls}" style="left:${pct.toFixed(2)}%;" data-jump-sec="${Math.max(0, ts - 1.5).toFixed(2)}" title="${escapeHtml(`${f.id} · ${f.kind} @ ${formatTimeSec(ts)}`)}"></button>`;
+            }).join("");
+            const flagChips = findings.map((f) => {
+              const ts = getFindingTimeSec(f);
+              const failCls = f.severity === "hard_fail" ? "is-fail" : "";
+              return `<button type="button" class="flag-chip ${failCls}" data-jump-sec="${Math.max(0, ts - 1.5).toFixed(2)}">&#9873; ${escapeHtml(f.id)} ${formatTimeSec(ts)}</button>`;
+            }).join("");
+            stageHtml = `
+              <div class="video-shell">
+                <video id="run-video" controls playsinline loop src="${vurl}"></video>
+                <div class="video-timeline">
+                  <div class="video-readout">
+                    <span id="video-time-label">0:00.0 / ${formatTimeSec(totalSec)}</span>
+                    <span id="video-active-alert" class="badge badge-fail hidden"></span>
+                  </div>
+                  <div class="timeline-track" id="timeline-track" title="Click anywhere to scrub">
+                    <div class="timeline-fill" id="timeline-fill"></div>
+                    <div class="timeline-playhead" id="timeline-playhead"></div>
+                    ${flagPins}
+                  </div>
+                  ${flagChips ? `<div class="flag-chips">${flagChips}</div>` : ""}
+                </div>
+              </div>
+            `;
+          } else {
+            stageHtml = '<div class="empty">Streaming full-run video...</div>';
+          }
+        } else {
+          const url = state.mediaCache.get(activeTab.rel);
+          stageHtml = url ? `<img src="${url}" data-zoom-src="1" alt="${escapeHtml(activeTab.label)}" title="Click to zoom">` : '<div class="empty">Loading media...</div>';
+        }
+      }
+
+      const findingsHtml = findings.length === 0
+        ? '<div class="empty" style="padding:14px;">Clean patrol — 0 geometry snags, softlocks, or warnings.</div>'
+        : findings.map((f) => {
+            const sevCls = f.severity === "hard_fail" ? "badge-fail" : "badge-warn";
+            const sevLabel = f.severity === "hard_fail" ? "HARD FAIL" : "WARN";
+            const intentTag = f.intent ? `<span class="pill" style="padding:1px 6px;font-size:10.5px;">${escapeHtml(f.intent)}</span>` : "";
+            const ts = getFindingTimeSec(f);
+            const pos = Array.isArray(f.pos) && f.pos.length >= 3 ? `(${f.pos[0]}, ${f.pos[1]}, ${f.pos[2]})` : "";
+            const jumpBtn = run.full_video_rel
+              ? `<button type="button" class="btn btn-sm" data-jump-video="${Math.max(0, ts - 1.5).toFixed(2)}">Jump to ${formatTimeSec(ts)}</button>`
+              : "";
+            const reproBtn = f.repro_gif_rel
+              ? `<button type="button" class="btn btn-sm" data-view-gif="gif_${escapeHtml(f.id)}">View Repro GIF</button>`
+              : `<button type="button" class="btn btn-sm" data-capture-repro="${escapeHtml(f.id)}">Capture Repro GIF</button>`;
+            const promoteBtn = f.promoted_ticket
+              ? `<span class="badge badge-pass">Queued: ${escapeHtml(f.promoted_ticket)}</span>`
+              : `<button type="button" class="btn btn-sm btn-primary" data-promote="${escapeHtml(f.id)}">Send to George Borde</button>`;
+            return `
+              <div class="finding-card" data-finding-id="${escapeHtml(f.id)}">
+                <div class="finding-top">
+                  <div class="finding-title">
+                    <span class="badge ${sevCls}">${sevLabel}</span>
+                    <span>${escapeHtml(f.id)} · ${escapeHtml(f.kind)}</span>
+                    ${intentTag}
+                  </div>
+                  <span class="finding-coords">@ ${formatTimeSec(ts)} · ${escapeHtml(pos)}</span>
+                </div>
+                <div>${escapeHtml(f.detail)}</div>
+                <div class="finding-actions">${jumpBtn}${reproBtn}${promoteBtn}</div>
+              </div>
+            `;
+          }).join("");
+
+      bodyEl.innerHTML = `
+        <div class="pill" style="justify-content:space-between;width:100%;">
+          <span>${escapeHtml(run.summary)}</span>
+        </div>
+        <div>
+          <div class="media-tabs">${tabsHtml}</div>
+          <div class="media-stage">${stageHtml}</div>
+        </div>
+        <div>
+          <div style="font-weight:600;margin-bottom:8px;">Findings (${findings.length})</div>
+          <div class="findings-list">${findingsHtml}</div>
+        </div>
+      `;
+
+      const vidEl = document.getElementById("run-video");
+      if (vidEl) {
+        vidEl.addEventListener("timeupdate", syncVideoPlaybackUI);
+        vidEl.addEventListener("loadedmetadata", () => {
+          if (state.pendingSeekSec !== null) {
+            const target = state.pendingSeekSec;
+            state.pendingSeekSec = null;
+            seekVideoTo(target);
+          } else {
+            syncVideoPlaybackUI();
+          }
+        });
+        if (state.pendingSeekSec !== null && vidEl.readyState >= 1) {
+          const target = state.pendingSeekSec;
+          state.pendingSeekSec = null;
+          seekVideoTo(target);
+        }
+      }
+    }
+
+    function renderAll() {
+      const data = state.data || {};
+      document.getElementById("project-subtitle").textContent = `${data.project_name || "Project"} · ${data.project_dir || ""}`;
+      const cache = data.cache || {};
+      document.getElementById("cache-pill").textContent =
+        `Cache: ${cache.total_mb ?? 0} / ${cache.max_mb ?? 2048} MB · ${cache.unwatched_days ?? 14}d`;
+      const job = data.active_job;
+      const jobPill = document.getElementById("job-pill");
+      const btnRun = document.getElementById("btn-run");
+      if (job && job.status === "running") {
+        jobPill.classList.remove("hidden");
+        jobPill.classList.add("running");
+        document.getElementById("job-pill-text").textContent =
+          job.kind === "repro"
+            ? `Capturing ${job.finding_id}...`
+            : job.kind === "video"
+              ? `Rendering video ${job.run_id}...`
+              : `Patrolling ${job.scene}...`;
+        btnRun.disabled = true;
+      } else {
+        jobPill.classList.add("hidden");
+        btnRun.disabled = false;
+      }
+      renderRunList();
+      renderInspector();
+    }
+
+    async function refreshState() {
+      const prevRunning = Boolean(state.data && state.data.active_job && state.data.active_job.status === "running");
+      state.data = await callTool("app_get_state", {});
+      if (document.getElementById("sel-scene").options.length === 0) {
+        syncSceneControls();
+      }
+      const nowRunning = Boolean(state.data.active_job && state.data.active_job.status === "running");
+      if (prevRunning && !nowRunning && state.data.last_job) {
+        const lj = state.data.last_job;
+        if (lj.status === "error") {
+          showBanner(`Wistar job failed: ${lj.error}`, true);
+        } else if (lj.result_run_id) {
+          state.selectedRunId = lj.result_run_id;
+          state.activeMediaTab = lj.kind === "video" ? "video" : "map";
+          if (lj.kind === "video") clearAllMediaCaches();
+          showBanner(`Completed ${lj.kind}: ${lj.result_run_id}`);
+        }
+      }
+      renderAll();
+    }
+
+    function setupEvents() {
+      document.getElementById("sel-scene").addEventListener("change", syncZoneControls);
+      document.getElementById("sel-zone").addEventListener("change", applyZoneDefaults);
+      document.getElementById("btn-refresh").addEventListener("click", () => {
+        clearAllMediaCaches();
+        refreshState().catch((e) => showBanner(e.message, true));
+      });
+      document.getElementById("btn-prune").addEventListener("click", async () => {
+        try {
+          const res = await callTool("app_prune_cache", {});
+          if (res.state) state.data = res.state;
+          clearAllMediaCaches();
+          renderAll();
+          const count = (res.deleted_runs || []).length;
+          showBanner(count > 0 ? `Pruned ${count} expired/over-quota run(s).` : "Cache is clean (no expired runs).");
+        } catch (err) {
+          showBanner(err.message || String(err), true);
+        }
+      });
+      document.getElementById("btn-close-banner").addEventListener("click", hideBanner);
+      document.getElementById("lightbox").addEventListener("click", () => {
+        document.getElementById("lightbox").classList.add("hidden");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("lightbox").classList.add("hidden");
+        }
+      });
+
+      document.getElementById("btn-run").addEventListener("click", async () => {
+        try {
+          hideBanner();
+          const res = await callTool("app_start_run", {
+            scene: document.getElementById("sel-scene").value,
+            zone: document.getElementById("sel-zone").value,
+            mode: document.getElementById("sel-mode").value,
+            duration_sec: Number(document.getElementById("inp-duration").value) || 18,
+            capture_repros: document.getElementById("chk-repros").checked,
+            record_video: document.getElementById("chk-video").checked,
+          });
+          if (res.job) {
+            state.data.active_job = res.job;
+            renderAll();
+          }
+        } catch (err) {
+          showBanner(err.message || String(err), true);
+        }
+      });
+
+      document.getElementById("btn-pin-run").addEventListener("click", async () => {
+        const run = getSelectedRun();
+        if (!run) return;
+        try {
+          const res = await callTool("app_toggle_pin", { run_id: run.run_id, pinned: !run.pinned });
+          if (res.state) state.data = res.state;
+          renderAll();
+        } catch (err) {
+          showBanner(err.message || String(err), true);
+        }
+      });
+
+      document.getElementById("btn-render-video").addEventListener("click", async () => {
+        const run = getSelectedRun();
+        if (!run) return;
+        try {
+          hideBanner();
+          const res = await callTool("app_start_full_video", { run_id: run.run_id, fps: 12 });
+          if (res.job) {
+            state.data.active_job = res.job;
+            renderAll();
+          }
+        } catch (err) {
+          showBanner(err.message || String(err), true);
+        }
+      });
+
+      document.getElementById("btn-launch-godot").addEventListener("click", async () => {
+        const run = getSelectedRun();
+        if (!run || !run.scene_path) return;
+        try {
+          await callTool("app_launch_godot_scene", { scene_path: run.scene_path });
+          showBanner(`Launched Godot on ${run.scene_path}`);
+        } catch (err) {
+          showBanner(err.message || String(err), true);
+        }
+      });
+
+      document.getElementById("btn-post-digest").addEventListener("click", async () => {
+        const run = getSelectedRun();
+        if (!run) return;
+        try {
+          const res = await callTool("app_promote_to_gborde", { run_id: run.run_id, action: "digest" });
+          if (res.state) state.data = res.state;
+          renderAll();
+          showBanner("Posted Morning Lab Digest to George Borde.");
+        } catch (err) {
+          showBanner(err.message || String(err), true);
+        }
+      });
+
+      document.getElementById("run-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-run]");
+        if (!btn) return;
+        state.selectedRunId = btn.getAttribute("data-run");
+        state.activeMediaTab = "map";
+        callTool("app_mark_viewed", { run_id: state.selectedRunId }).catch(() => {});
+        renderRunList();
+        renderInspector();
+      });
+
+      document.getElementById("inspector-body").addEventListener("click", async (e) => {
+        const flagBtn = e.target.closest("[data-jump-sec]");
+        if (flagBtn) {
+          seekVideoTo(Number(flagBtn.getAttribute("data-jump-sec")));
+          return;
+        }
+        const trackEl = e.target.closest("#timeline-track");
+        if (trackEl) {
+          const rect = trackEl.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          const vid = document.getElementById("run-video");
+          const run = getSelectedRun();
+          const dur = vid && Number.isFinite(vid.duration) && vid.duration > 0
+            ? vid.duration
+            : Number((run && run.simulated_sec) || 1);
+          seekVideoTo(ratio * dur);
+          return;
+        }
+        const jumpVideoBtn = e.target.closest("[data-jump-video]");
+        if (jumpVideoBtn) {
+          const targetSec = Number(jumpVideoBtn.getAttribute("data-jump-video")) || 0;
+          state.activeMediaTab = "video";
+          state.pendingSeekSec = targetSec;
+          if (state.selectedRunId) {
+            callTool("app_mark_viewed", { run_id: state.selectedRunId }).catch(() => {});
+          }
+          renderInspector();
+          return;
+        }
+        const zoomImg = e.target.closest("[data-zoom-src]");
+        if (zoomImg) {
+          document.getElementById("lightbox-img").src = zoomImg.getAttribute("src") || "";
+          document.getElementById("lightbox").classList.remove("hidden");
+          return;
+        }
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) {
+          state.activeMediaTab = tabBtn.getAttribute("data-tab");
+          if (state.activeMediaTab === "video" && state.selectedRunId) {
+            callTool("app_mark_viewed", { run_id: state.selectedRunId }).catch(() => {});
+          }
+          renderInspector();
+          return;
+        }
+        const viewBtn = e.target.closest("[data-view-gif]");
+        if (viewBtn) {
+          state.activeMediaTab = viewBtn.getAttribute("data-view-gif");
+          renderInspector();
+          return;
+        }
+        const capBtn = e.target.closest("[data-capture-repro]");
+        if (capBtn) {
+          const run = getSelectedRun();
+          if (!run) return;
+          try {
+            const res = await callTool("app_start_repro", { run_id: run.run_id, finding_id: capBtn.getAttribute("data-capture-repro") });
+            if (res.job) state.data.active_job = res.job;
+            renderAll();
+          } catch (err) {
+            showBanner(err.message || String(err), true);
+          }
+          return;
+        }
+        const promBtn = e.target.closest("[data-promote]");
+        if (promBtn) {
+          const run = getSelectedRun();
+          if (!run) return;
+          try {
+            const res = await callTool("app_promote_to_gborde", {
+              run_id: run.run_id,
+              finding_id: promBtn.getAttribute("data-promote"),
+              action: "ticket",
+              department: "world_levels",
+            });
+            if (res.state) state.data = res.state;
+            renderAll();
+            showBanner(`Sent ${res.ticket_id} to George Borde.`);
+          } catch (err) {
+            showBanner(err.message || String(err), true);
+          }
+        }
+      });
+    }
+
+    function handleHostMessage(event) {
+      const msg = event.data;
+      if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0") return;
+      if ("id" in msg && !msg.method && bridge.pending.has(msg.id)) {
+        const entry = bridge.pending.get(msg.id);
+        bridge.pending.delete(msg.id);
+        clearTimeout(entry.timer);
+        if (msg.error) entry.reject(new Error(msg.error.message || "MCP error"));
+        else entry.resolve(msg.result);
+        return;
+      }
+      if ("id" in msg && msg.method === "ping") {
+        window.parent.postMessage({ jsonrpc: "2.0", id: msg.id, result: {} }, "*");
+        return;
+      }
+      if (msg.method === "ui/notifications/host-context-changed") {
+        applyHostContext(msg.params);
+        return;
+      }
+      if (msg.method === "ui/notifications/tool-result") {
+        const sc = msg.params && msg.params.structuredContent;
+        if (sc && sc.focus_run_id) state.selectedRunId = sc.focus_run_id;
+        refreshState().catch(() => {});
+      }
+    }
+
+    async function boot() {
+      setupEvents();
+      window.addEventListener("message", handleHostMessage);
+      try {
+        const initRes = await sendRequest("ui/initialize", {
+          protocolVersion: "2026-01-26",
+          appInfo: { name: "Wistar Lab", version: "1.0.0" },
+          appCapabilities: {},
+        });
+        if (initRes && initRes.hostContext) applyHostContext(initRes.hostContext);
+        sendNotification("ui/notifications/initialized", {});
+        bridge.initialized = true;
+        await refreshState();
+        state.pollTimer = setInterval(() => {
+          if (document.hidden || !bridge.initialized) return;
+          const isRunning = Boolean(state.data && state.data.active_job && state.data.active_job.status === "running");
+          if (isRunning) refreshState().catch(() => {});
+        }, 2000);
+      } catch (err) {
+        showBanner(err.message || String(err), true);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
